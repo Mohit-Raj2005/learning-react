@@ -1,22 +1,29 @@
+import { useContext, useState } from "react";
+import { SetTodoContext } from "./context";
 import { useToDos } from "./hooks/useTodos";
 
-type todoType = { title: string; id: string; setTodos: any };
+type todoType = { title: string; id: string};
 function App() {
   const { todos, setTodos } = useToDos();
+  const [darkTheme , setDarkTheme] = useState(false);
   return (
-    <div>
-      {todos.map((todo) => (
-        <Todo title={todo.title} id={todo.id} setTodos={setTodos} />
-      ))}
-    </div>
+    <SetTodoContext.Provider value={{setTodos,  darkTheme}}>
+      <button onClick={()=> setDarkTheme(!darkTheme)}> Toggle for dark theme</button>
+      <div>
+        {todos.map((todo) => (
+          <Todo title={todo.title} id={todo.id}/>
+        ))}
+      </div>
+    </SetTodoContext.Provider>
   );
 }
 
-function Todo({ title, id, setTodos }: todoType) {
+function Todo({ title, id}: todoType) {
+  const {darkTheme} = useContext(SetTodoContext);
   return (
     <div
       style={{
-        backgroundColor: "grey",
+        backgroundColor:darkTheme? "grey":"white",
         margin: 20,
         padding: 20,
         borderRadius: 20,
@@ -24,22 +31,30 @@ function Todo({ title, id, setTodos }: todoType) {
       }}
     >
       <div>{title}</div>
-      <Button setTodos={setTodos} id={id}/>
-      
+      <DeleteButton  id={id} />
     </div>
   );
 }
 
-function Button({setTodos, id}){
-return <div>
-  <span style={{background:"orange", cursor:"pointer",border:"2px solid black"}}
+function DeleteButton( {id} ) {
+  const { setTodos , darkTheme} = useContext(SetTodoContext);
+  return (
+    <div>
+      <span
+        style={{
+          background:darkTheme?"black": "orange",
+          color:darkTheme? "white" :"black",
+          cursor: "pointer",
+          border: "2px solid black",
+        }}
         onClick={() => {
           setTodos((todos) => todos.filter((x) => x.id != id));
         }}
       >
         Delete todo
       </span>
-</div>
+    </div>
+  );
 }
 
 export default App;
